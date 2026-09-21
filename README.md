@@ -1,0 +1,77 @@
+# qs
+
+一个轻量的终端问答工具：输入英文单词时查询有道词典，输入其他问题时调用 DeepSeek，并将回答直接输出到终端。
+
+## 特性
+
+- 英文单词查询音标、释义和例句
+- 支持包含连字符或撇号的英文词组
+- 其他问题通过 DeepSeek 流式输出中文回答
+- 单文件、零第三方 Python 依赖
+
+## 环境要求
+
+- Python 3.8 或更高版本
+- 查询英文单词：可以访问有道词典接口
+- 询问普通问题：需要 DeepSeek API Key
+
+## 安装
+
+```bash
+git clone https://github.com/limolin234/quick_ask.git
+cd quick_ask
+chmod +x qs
+```
+
+也可以不安装，直接使用：
+
+```bash
+python3 qs --help
+```
+
+## 配置 DeepSeek
+
+只有询问普通问题时才需要配置 API Key。建议通过环境变量设置，不要把密钥写进代码或提交到仓库：
+
+```bash
+export DEEPSEEK_API_KEY="你的 API Key"
+```
+
+默认请求地址和模型来自脚本中的配置，也可以通过环境变量覆盖：
+
+```bash
+export DEEPSEEK_API_URL="https://api.deepseek.com/chat/completions"
+export DEEPSEEK_MODEL="deepseek-v4-flash"
+```
+
+## 使用
+
+查询单词：
+
+```bash
+./qs hello
+./qs well-known
+./qs hello world
+```
+
+询问问题：
+
+```bash
+./qs 解释一下 TCP 和 UDP 的区别
+```
+
+查看帮助：
+
+```bash
+./qs --help
+```
+
+程序会根据参数是否全部符合英文单词格式自动选择查询方式。全部参数符合英文格式时优先查询有道；其他输入，以及有道返回结果无法确认复合词时，会使用 DeepSeek。因此普通问题需要预先设置 `DEEPSEEK_API_KEY`。
+
+## 数据与隐私
+
+本工具会把英文查询发送到有道接口，并把普通问题发送到 `DEEPSEEK_API_URL` 指定的接口。请不要在不可信的环境中输入敏感信息，并分别遵守相关服务的使用条款和隐私政策。项目本身不保存查询记录。
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE)。
