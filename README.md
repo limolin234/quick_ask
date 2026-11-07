@@ -68,6 +68,19 @@ export DEEPSEEK_MODEL="deepseek-v4-flash"
 
 程序会根据参数是否全部符合英文单词格式自动选择查询方式。全部参数符合英文格式时优先查询有道；其他输入，以及有道返回结果无法确认复合词时，会使用 DeepSeek。因此普通问题需要预先设置 `DEEPSEEK_API_KEY`。
 
+## 学术英文翻译 en
+
+同目录下的 en 将全部输入翻译为学术风格英文；已有英文则进行学术润色。仅输出译文，保留原意、术语、数值、公式和引用，不回答原文中的问题。
+
+沿用 qs 的 DEEPSEEK_API_KEY、DEEPSEEK_API_URL 和 DEEPSEEK_MODEL 配置，支持流式输出。
+
+    ./en 本文提出了一种低功耗微环谐振器稳定方法。
+    ./en < abstract.txt
+    cat abstract.txt | ./en
+    ./en --help
+
+如需直接使用 en 命令，将脚本放入 PATH 中的目录。输入文本会发送至配置的 DeepSeek 接口。
+
 ## 数据与隐私
 
 本工具会把英文查询发送到有道接口，并把普通问题发送到 `DEEPSEEK_API_URL` 指定的接口。请不要在不可信的环境中输入敏感信息，并分别遵守相关服务的使用条款和隐私政策。项目本身不保存查询记录。
