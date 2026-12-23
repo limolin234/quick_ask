@@ -152,17 +152,37 @@ def read_stream(response) -> None:
 
 def print_help() -> None:
     print("用法: qs <英文单词... | 问题>")
+    print("      命令 | qs [问题]")
     print("示例: qs hello world")
     print("      qs 解释一下 TCP 和 UDP 的区别")
+    print("      ls -l | qs 这些都是什么")
+    print("有管道内容时直接调用 DeepSeek，省略问题时默认解释管道内容。")
 
 
 def main() -> int:
     args = sys.argv[1:]
-    if not args or args[0] in ("-h", "--help"):
+    if args and args[0] in ("-h", "--help"):
         print_help()
-        return 0 if args else 2
+        return 0
 
-    if all(WORD_PATTERN.fullmatch(arg) for arg in args):
+    piped = ""
+    if sys.stdin is not None and not sys.stdin.isatty():
+        try:
+            piped = sys.stdin.read()
+        except (OSError, UnicodeError) as exc:
+            print(f"qs: 读取标准输入失败: {exc}", file=sys.stderr)
+            return 1
+
+    user_input = " ".join(args)
+    if piped.strip():
+        if not piped.endswith("\n"):
+            piped += "\n"
+        question = user_input.strip() or "请解释这段管道内容。"
+        user_input = f"[管道内容：\n{piped}]\n\n用户问题：{question}"
+    elif not args:
+        print_help()
+        return 2
+    elif all(WORD_PATTERN.fullmatch(arg) for arg in args):
         try:
             results = [fetch_word(word) for word in args]
         except RuntimeError as exc:
@@ -180,7 +200,7 @@ def main() -> int:
         print("qs: 未设置 DEEPSEEK_API_KEY", file=sys.stderr)
         return 2
     try:
-        ask_deepseek(" ".join(args), api_key)
+        ask_deepseek(user_input, api_key)
     except RuntimeError as exc:
         print(f"qs: {exc}", file=sys.stderr)
         return 1
